@@ -33,14 +33,15 @@
 
 | Pos. | Komponente | Menge | Status | Spezifikation / Hinweis | Bezugsquelle |
 | :--- | :--- | :---: | :--- | :--- | :--- |
-| 10 | **12V DC Umwälzpumpe** (lebensmittelecht) | 1 Stk. | **Offen** | Konkretes Modell wählen: bürstenlos, Dauerbetrieb bis 100 °C, 1/2" AG, Strom ≤ 2,5 A, **PWM-/Drehzahlregelung möglich?** Nicht selbstansaugend → unterhalb Auslauf | Amazon.de / Braushop |
+| 10 | **12V DC Umwälzpumpe (18 W, bürstenlos, ohne Stecker)** | 1 Stk. | Fixiert | 12 V DC, 18 W (≈ 1,5 A), 1/2" AG, lebensmittelecht, bis 100 °C (im Listing prüfen); Ansteuerung Ein/Aus über Q1, Durchflussregelung über Pos. 11; nicht selbstansaugend → unterhalb Auslauf | [Amazon.de](https://www.amazon.de/gp/product/B0B2RRWHRK/ref=ox_sc_act_title_15?smid=ALSF128LV91MF&th=1) |
 | 11 | **U.S. Solid 1/2" Edelstahl-Kugelhahn** IG × IG | 1 Stk. | Prüfen | Drossel, **direkt auf den Pumpenausgang** geschraubt. ⚠️ U.S. Solid liefert oft **NPT** → BSP/G-Ausführung wählen | Amazon.de |
 | 12 | **Edelstahl-Schlauchstutzen 12 mm × 1/2"** | 2 Stk. | Prüfen | **1× mit 1/2" IG / Überwurf** (Pumpeneingang, AG an Pumpe) + **1× mit 1/2" AG** (Ausgang Drosselhahn). Bisher 2× AG → passt nicht auf Pumpen-AG | Amazon.de |
 | 13 | **Silikonschlauch** (lebensmittelecht) | 3 m | Fixiert | 12 × 16 mm, bis 200 °C | Amazon.de / Braushop |
 | 26 | **Silikonschlauch dickwandig 12 × 18 mm** | 1 m | Optional | Saugseite (Auslauf → Pumpe); kollabiert heiß unter Unterdruck nicht | Amazon.de / Braushop |
 | 14 | **Edelstahl-Schlauchschellen** | 6 Stk. | Fixiert | Spannbereich 12–20 mm | Baumarkt / Amazon.de |
-| 27 | **T-Stück 1/2" + Tauchhülse** für DS18B20 | 1 Set | **Offen** | Messstelle im Rücklauf (gemischte Würze); Tauchhülse Ø passend zum Fühler (meist 6 mm), Edelstahl | Braushop / Amazon.de |
-| 28 | **Rücklauf-Halterung** / Edelstahl-Rohrbogen | 1 Stk. | **Offen** | Hält Rücklauf **unter dem Flüssigkeitsspiegel** am Kesselrand (Clip oder 12-mm-Bogen) | Braushop / Eigenbau |
+| 27a | **Edelstahl-Tauchhülse G 1/2" (30 mm, 2er-Pack)** | 1 Pack | Zurückgestellt | Edelstahl, G 1/2" AG (BSP), Länge 30 mm, Außen-Ø 8 mm, Innen-Ø 6 mm (spielfrei für DS18B20); 2. Hülse Reserve / Kessel | [Amazon.de](https://www.amazon.de/dp/B0CSS98VBT) |
+| 27b | **1/2" Edelstahl-T-Stück + 2× Schlauchtülle 12 mm** | 1 Set | Zurückgestellt | 1× T-Stück 1/2" IG (3× BSP/G) + 2× Schlauchtülle 12 mm × 1/2" AG für Rücklauf-Messstelle (Gewinde mit PTFE-Band) | Braushop / Amazon.de |
+| 28 | **Edelstahlrohr 304 (Ø 12 × 10 mm, 250 mm)** | 1 Stk. | Fixiert | Rücklauf-Lanze am Ende des 12-mm-Silikonschlauchs (taucht in die Maische ein; Schnittkanten kurz entgraten) | [Amazon.de](https://www.amazon.de/dp/B09ZV1R877) |
 
 ## 4. Sensorik & Steuerung (M5Stack)
 
