@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph KESSEL["Kessel ProfiCook PC-EKA 1283"]
+        direction TB
+        BAG["Brew Bag 35 L<br/>mit Malzschüttung"]
+        GIT["Abstandsgitter Ø 33–35 cm"]
+        HZ["Bodenheizung 2100 W"]
+        BAG ~~~ GIT ~~~ HZ
+    end
+
+    KESSEL -->|"Auslauf 3/8″<br/>unter Gitter-Oberkante"| SAUG["Saugschlauch<br/>Silikon 12×18"]
+    SAUG --> P["Pumpe 12 V<br/>1/2″ AG<br/>tiefer als Auslauf"]
+    P --> V["Drosselhahn 1/2″ IG×IG<br/>direkt auf Pumpenausgang"]
+    V --> T1["T-Stück + Tauchhülse<br/>DS18B20 T1"]
+    T1 -->|"Rücklauf 12×16<br/>Auslass unter Flüssigkeitsspiegel"| KESSEL
+
+    classDef mech fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef pump fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef sens fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    class BAG,GIT,HZ,SAUG,V mech
+    class P pump
+    class T1 sens

@@ -1,0 +1,29 @@
+flowchart LR
+    NETZ["Netz<br/>Stecker T12, 3×1,5 mm²"]
+    S1["S1 Hauptschalter<br/>2-polig, 16 A"]
+    K1["K1 Freigabe-Relais<br/>NO, 16 A AC1"]
+    SSR["SSR1<br/>nullspannungsschaltend<br/>Kühlkörper außen"]
+    DOSE["Einbaudose T13<br/>10 A"]
+    EK["Einkocher 2100 W<br/>Thermostat intern auf Max."]
+    F1["F1<br/>1 A träge"]
+    PSU["Netzteil<br/>12 V / 5 A"]
+    PE(["PE-Schiene"])
+
+    NETZ -->|L| S1
+    NETZ -->|N| S1
+    S1 -->|L| K1 -->|L| SSR -->|L| DOSE
+    S1 -->|N| DOSE
+    S1 -->|L| F1 -->|L| PSU
+    S1 -->|N| PSU
+    DOSE ==> EK
+    NETZ -.-|PE| PE
+    PE -.-|PE| DOSE
+    PE -.-|PE| PSU
+    PE -.-|PE| SSR
+
+    classDef ac fill:#ffebee,stroke:#c62828,color:#b71c1c
+    classDef safe fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef pe fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    class NETZ,SSR,DOSE,EK,PSU ac
+    class S1,K1,F1 safe
+    class PE pe

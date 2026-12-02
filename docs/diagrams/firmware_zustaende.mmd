@@ -1,0 +1,23 @@
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> HEATUP: Start, Profil gewählt
+    HEATUP --> REST: Ist ≥ Soll − 0,5 K
+    REST --> HEATUP: Rastzeit abgelaufen, nächste Rast
+    REST --> MASHOUT: letzte Rast abgelaufen
+    MASHOUT --> BAG_LIFT: Abmaischzeit abgelaufen
+    BAG_LIFT --> BOIL_HEATUP: Quittierung, Sack gezogen
+    BOIL_HEATUP --> BOIL: Kochbeginn quittiert
+    BOIL --> DONE: Kochzeit abgelaufen
+    DONE --> IDLE
+
+    HEATUP --> ERROR
+    REST --> ERROR
+    MASHOUT --> ERROR
+    BOIL_HEATUP --> ERROR
+    BOIL --> ERROR
+    ERROR --> IDLE: Quittierung
+
+    note right of ERROR
+        Heizung und K1 aus
+        Pumpe aus, Alarm
+    end note
