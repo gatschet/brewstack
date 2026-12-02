@@ -14,7 +14,8 @@
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | 1 | **ProfiCook PC-EKA 1283** Einkochautomat | 1 Stk. | Fixiert | 2100 W (Händlerangabe), 32 L (Ø 37 × 30 cm), analoger Thermostat 30–100 °C, bestehende 18-mm-Bohrung. **Timer laut Produkttitel vorhanden.** *Prüfen: Timer mechanisch oder elektronisch, Dauerstellung? Kocht auf Max. durch? Stecker (amazon.de → vermutlich Schuko)?* | [Amazon.de](https://www.amazon.de/dp/B0DJBLPXX6) |
 | 2 | **The Brew Bag 35 L** Maischesack | 1 Stk. | Fixiert | Ø 36 × 43 cm, 100 % Polyester, außenliegende Nähte, PP-Tragegurte | [Amazon.de](https://www.amazon.de/gp/product/B01MUONY4X/ref=sw_img_1?smid=&psc=1) |
-| 3 | **Edelstahl-Abstandsgitter** / Dämpfeinsatz | 1 Stk. | **Offen** | **Ø 33–35 cm** (sonst liegt der Sack am Rand auf dem beheizten Boden); Höhe so wählen, dass der Auslauf darunter ansaugt (→ `hydraulik.py`) | Amazon.de / Handel |
+| 3 | **Einlegerost / Abstandsgitter** (im Lieferumfang PC-EKA 1283) | 1 Stk. (inkl.) | Fixiert | Bereits beim Einkochautomat enthalten; nach Auspacken prüfen: Material hitzefest, keine scharfen Drahtenden (Schutz Maischesack), Höhe über Auslauf | Im Lieferumfang Pos. 1 |
+
 
 ## 2. Kessel-Auslaufhahn (3/8" für 18-mm-Bohrung ohne Bohren)
 
