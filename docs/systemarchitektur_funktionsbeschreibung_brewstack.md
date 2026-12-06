@@ -39,12 +39,12 @@ Um die Kesselwand nicht anbohren zu müssen, nutzt der Umbau exakt die vorhanden
 
 ## 3. Elektrischer Aufbau & Steuerung (Schaltschrank)
 
-Alle elektrischen Komponenten sind berührungssicher in einem spritzwassergeschützten **IP65-Schaltschrankgehäuse** auf einer **35-mm-Hutschiene (DIN-Rail)** untergebracht:
+Alle elektrischen Komponenten sind berührungssicher in einem spritzwassergeschützten **IP67-Verteilerkasten** auf **35-mm-Hutschienen (DIN-Rail)** untergebracht:
 
 * **Zentrale Steuerung (M5Stack CoreS3 SE, ohne Akku):** Übernimmt die komplette Ablaufsteuerung (Maischerasten mit Zeit- und Temperaturprofilen), die Display-Anzeige, die PID-Berechnung sowie das Schalten von Heizung und Pumpe.
 * **Temperaturmessung (DS18B20):** Ein wasserdichter **DS18B20-Temperatursensor** in einer Edelstahl-Tauchhülse (inkl. $4{,}7\text{ k}\Omega$-Pull-Up-Widerstand) erfasst kontinuierlich die Ist-Temperatur der Würze (im Zirkulationsstrom bzw. Kessel) und liefert sie digital an den M5Stack.
 * **Leistungsteil 230V (Heizung):** Ein **Solid State Relais (SSR-40DA)** mit montiertem Kühlkörper schaltet die $2100\text{ W}$ (ca. $9{,}1\text{ A}$) des Einkochers geräuschlos und verschleißfrei im Sekundentakt (zeitproportionale PID-Ansteuerung). Der Einkocher wird über eine im Schaltschrank verbaute **CH-Typ-13-Einbausteckdose ($10\text{ A}$)** angeschlossen.
-* **Niederspannungsteil 12V (Pumpe & Logik):** Ein Hutschienen-Schaltnetzteil ($12\text{ V DC}$, **$5\text{ A}$**) versorgt die Umwälzpumpe (PWM über Logic-Level-MOSFET vom M5Stack), das Freigabe-Relais sowie über einen **DC/DC-Wandler 12 → 5 V** den Controller. Details siehe Abschnitt 6.
+* **Niederspannungsteil 12 V / 5 V:** Ein Hutschienen-Schaltnetzteil **Mean Well HDR-30-12** ($12\text{ V DC}$, $2\text{ A}$, $24\text{ W}$) versorgt Umwälzpumpe und SSR-Steuereingang. Ein getrenntes **Mean Well HDR-15-5** ($5\text{ V DC}$, $12\text{ W}$) versorgt den M5Stack über den M-Bus. Zwei Youmile Optokoppler-/MOSFET-Schaltmodule treiben Pumpe und SSR-Eingang an. Q2/G17 bleibt für eine spätere K1-Nachrüstung reserviert. Details siehe Abschnitt 6.
 * **Sicherheit & Steckverbindungen:** Ein **2-poliger Hauptschalter / Not-Aus ($16\text{ A}$)** trennt L und N allpolig vom Netz. Nach außen führen robuste **GX12/GX16-Einbausteckverbinder** (3-polig für den DS18B20-Sensor, 2-polig für die 12V-Pumpe), sodass Kessel und Schaltschrank zum Reinigen und Verstauen jederzeit schnell getrennt werden können.
 
 ---
@@ -74,17 +74,19 @@ Alle elektrischen Komponenten sind berührungssicher in einem spritzwassergesch�
 
 *Quelle: [`hardware/schematics/leistung_230v.py`](../hardware/schematics/leistung_230v.py) (Schemdraw), neu erzeugen mit `.venv/bin/python hardware/schematics/leistung_230v.py`. Übersicht: [Mermaid-Blockschaltbild](diagrams/elektro_230v.mmd)*
 
-* **K1 in Serie zum SSR:** SSRs fallen typischerweise leitend aus. K1 wird nur bei „Heizen erlaubt“ angezogen und von den Sicherheitsfunktionen (Abschnitt 8.3) abgeworfen.
-* **SSR1:** ≈ 9,1 A Dauerstrom → ca. 11–15 W Verlustleistung. Kühlkörper **außen** am Gehäuse (oder ausreichend groß + Temperaturkontrolle); IP65-Gehäuse führt sonst kaum Wärme ab. Markenware (Crydom, Carlo Gavazzi, Celduc) statt Fotek-Kopie.
-* **Kabelverschraubungen** (M20 Netz, M16/M20 Abgang Einkocher falls nicht über Einbaudose) für Zugentlastung und IP65.
+* **K1 vorerst nicht verbaut:** Das SSR hängt damit direkt am Hauptschalter S1 und der Heizausgangs-Dose. Ein leitend ausgefallenes SSR kann softwareseitig nicht getrennt werden; nur S1 trennt dann die Heizung. K1 bleibt als empfohlene spätere Nachrüstung dokumentiert.
+* **SSR1:** ≈ 9,1 A Dauerstrom → ca. 11–15 W Verlustleistung. Der bestellte Yofuly SSR-40DA besitzt einen mitgelieferten Kühlkörper; dessen tatsächliche Wärmeabfuhr im belasteten Betrieb prüfen. IP67-Kunststoffgehäuse und interne Kühlkörperanordnung führen Wärme nur begrenzt ab.
+* **Kabelverschraubungen** (M20 Netz, M16/M20 Abgang Einkocher falls nicht über Einbaudose) für Zugentlastung und den IP67-Aufbau.
 
 ### 6.2 Niederspannung 12 V / 5 V
 
 ![Treiberstufen 12 V und DS18B20](../hardware/schematics/treiber_12v.svg)
 
-*Quelle: [`hardware/schematics/treiber_12v.py`](../hardware/schematics/treiber_12v.py) (Schemdraw), neu erzeugen mit `.venv/bin/python hardware/schematics/treiber_12v.py`. Übersicht inkl. DC/DC-Wandler: [Mermaid-Blockschaltbild](diagrams/elektro_12v_5v.mmd)*
+*Quelle: [`hardware/schematics/treiber_12v.py`](../hardware/schematics/treiber_12v.py) (Schemdraw), neu erzeugen mit `.venv/bin/python hardware/schematics/treiber_12v.py`. Übersicht mit getrennten 12-V- und 5-V-Netzteilen: [Mermaid-Blockschaltbild](diagrams/elektro_12v_5v.mmd)*
 
-* M5Stack nicht gleichzeitig über USB und M-Bus-5V speisen (Rückspeisung) – zum Flashen 5V-Einspeisung trennen oder OTA nutzen.
+* Der CoreS3-SE-Schaltplan bestätigt externe 5-V-Einspeisung über M5-Bus Pin 28 (`BUS_OUT`), bezogen auf GND an den Pins 1, 3 oder 5: `BUS_OUT_EN` am AW9523B P0_1 muss dazu dauerhaft `LOW` sein (`HIGH` schaltet den internen Boost-Ausgang auf den Bus). `USB_OTG_EN` liegt separat an P0_5. M5Stack nicht gleichzeitig über USB und M-Bus-5V speisen; zum Flashen 5-V-Einspeisung trennen oder OTA nutzen.
+* Die 3,3-V-GPIO-Kompatibilität und der Eingangsstrom der Youmile-Module sind vor dem Anschluss anhand des Moduldatenblatts bzw. durch eine Messung am 12-V-Prüfaufbau zu verifizieren. Die Pumpe wird elektrisch nur Ein/Aus geschaltet; ihr Durchfluss wird am mechanischen Kugelventil eingestellt.
+* Beide Netzteile teilen sich nur die 230-V-Einspeisung. Ihre DC-Ausgänge bleiben getrennt; auf der 12-V-Seite bezeichnet **0 V-12** die Lastmasse, auf der Controllerseite **0 V-5** die Masse des M5Stack. Die Optokopplung der Schaltmodule trennt diese Steuer- und Lastseiten.
 * GX12/GX16 nur für 12 V und Sensor, nie für 230 V.
 
 ---
@@ -93,15 +95,18 @@ Alle elektrischen Komponenten sind berührungssicher in einem spritzwassergesch�
 
 > **Controller:** M5Stack **CoreS3 SE** (ESP32-S3, BOM Pos. 15). Genutzt werden die Pins von Port B (G8/G9) und Port C (G17/G18), die auch auf dem M-Bus liegen und so über das Proto-Modul erreichbar sind. Keiner davon ist ein Strapping-Pin des ESP32-S3 (G0, G3, G45, G46). Belegung vor dem Löten gegen die offizielle Pinmap prüfen.
 
-| Funktion | GPIO | Bemerkung |
-| :--- | :--- | :--- |
-| DS18B20 1-Wire (T1, optional T2) | G18 (Port C) | 4,7 kΩ Pull-up auf 3,3 V; mehrere Fühler am selben Bus möglich |
-| SSR1 (Heizung, zeitproportional) | G8 (Port B) | über Q3 |
-| Pumpe PWM | G9 (Port B) | LEDC, ~20 kHz (falls Pumpe PWM am Versorgungsstrang verträgt, sonst Steuereingang der Pumpe nutzen) |
-| Freigabe K1 | G17 (Port C) | 10-kΩ-Pulldown am Gate → beim Boot sicher aus |
-| Durchflusssensor (optional) | M-Bus, tbd | freien GPIO aus der CoreS3-SE-Pinmap wählen, externer Pull-up |
-| Strommessung Heizkreis (optional) | M-Bus ADC, tbd | z. B. G10 (ADC), Stromwandler + Gleichrichtung – Verfügbarkeit prüfen |
-| Reserve I²C (Port A) | G2 / G1 | Erweiterungen (ADC, Display, …) |
+| Funktion | GPIO / Port | M5-Bus-Pin | Bemerkung |
+| :--- | :--- | :---: | :--- |
+| 5-V-Einspeisung | — | 28 | `BUS_OUT` vom HDR-15-5; AW9523B P0_1 / `BUS_OUT_EN` dauerhaft LOW |
+| Controller-Masse | — | 1, 3 oder 5 | GND / 0 V-5 für CoreS3, DS18B20 und Youmile-Signaleingänge |
+| 3,3-V-Versorgung DS18B20 | — | 12 | 3,3 V vom CoreS3 |
+| DS18B20 1-Wire (T1, optional T2) | G18 (Port C) | 15 | 4,7 kΩ Pull-up auf 3,3 V; mehrere Fühler am selben Bus möglich |
+| SSR1 (Heizung, zeitproportional) | G8 (Port B) | 4 | über Schaltmodul Q3; 3,3-V-Ansteuerung prüfen |
+| Pumpe Ein/Aus | G9 (Port B) | 10 | über Schaltmodul Q1; Durchflussregelung ausschließlich am Kugelventil auf der Druckseite |
+| Reserve K1-Nachrüstung | G17 (Port C) | 16 | Q2 und 1N4007 reserviert; K1 vorerst nicht verbaut |
+| Durchflusssensor (optional) | G10, Vorschlag | 2 | Verfügbarkeit und Pull-up vor Festlegung prüfen |
+| Strommessung Heizkreis (optional) | ADC, tbd | tbd | G10 ist ADC-fähig; konkrete Belegung vor Festlegung prüfen |
+| Reserve I²C (Port A) | G2 / G1 | 19 / 20 | Erweiterungen (ADC, Display, …) |
 
 Vermeiden: Strapping-Pins G0, G3, G45, G46 sowie intern belegte Pins (Display, Touch, Audio, interner I²C).
 
@@ -128,11 +133,11 @@ Vermeiden: Strapping-Pins G0, G3, G45, G46 sowie intern belegte Pins (Display, T
 
 | Fall | Erkennung | Reaktion |
 | :--- | :--- | :--- |
-| Fühlerfehler | CRC-Fehler, −127 °C, 85 °C-Startwert, > 5 s keine Messung | Heizung + K1 aus, ERROR |
+| Fühlerfehler | CRC-Fehler, −127 °C, 85 °C-Startwert, > 5 s keine Messung | Heizung aus, ERROR |
 | Keine Erwärmung | > 10 min Stellgröße 100 %, ΔT < 1 K | ERROR (Fühler nicht in Würze, Thermostat/SSR/Heizung defekt) |
-| Übertemperatur Maische | Ist > Soll + 5 K | K1 abwerfen (fängt leitend ausgefallenes SSR) |
+| Übertemperatur Maische | Ist > Soll + 5 K | Heizung aus; bei leitend ausgefallenem SSR sofort S1 öffnen |
 | Pumpe / Durchfluss | (optional Durchflusssensor) Durchfluss < Minimum | Heizung sperren, Pumpe pausieren, Alarm (Sack angesaugt) |
-| Firmware hängt | ESP32 Task-Watchdog → Reset; K1 per Pulldown aus | optional: K1 über retriggerbares Monoflop, das nur bei laufender Firmware gehalten wird |
+| Firmware hängt | ESP32 Task-Watchdog → Reset; SSR-Steuereingang muss sicher inaktiv werden | ohne K1 keine unabhängige mechanische Abschaltung; S1 als Notfalltrennung |
 | Neustart / Netzausfall | Zustand im NVS | **kein automatisches Wiederanlaufen der Heizung**; Fortsetzen nur nach Quittierung |
 
 ### 8.4 Bedienung & Daten
@@ -149,9 +154,10 @@ Vermeiden: Strapping-Pins G0, G3, G45, G46 sowie intern belegte Pins (Display, T
 - [ ] Mechanischer Timer am Gerät vorhanden?
 - [ ] Steckertyp des Einkochers (T12 vs. Schuko)
 - [ ] Auslauf: Durchflusstest Originalhahn, Lochhöhe → Variante a/b/c festlegen
-- [ ] Pumpe: konkretes Modell (Strom, Förderhöhe, Dauertemperatur, PWM-fähig?)
+- [ ] Pumpe: konkretes Modell (Strom, Förderhöhe und Dauertemperatur) nach Lieferung verifizieren
 - [x] M5Stack-Variante festgelegt: CoreS3 SE → Pinbelegung vor dem Löten gegen offizielle Pinmap prüfen
+- [ ] K1 als spätere unabhängige mechanische Heizungsfreigabe nachrüsten
 - [ ] Später: physische Bedienung (Encoder oder IP65-Taster über I²C Port A) und Display-Ausschnitt mit Dichtrahmen
 - [ ] SSR-Fabrikat und Kühlkonzept
 
-Alle Komponenten aus Abschnitt 5–7 sind in der BOM v2.19 erfasst (Pos. 26–38).
+Alle Komponenten aus Abschnitt 5–7 sind in der BOM erfasst (Pos. 26–38).

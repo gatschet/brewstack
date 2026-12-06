@@ -15,7 +15,7 @@ L_Y, N_Y, PE_Y = 12.0, 7.0, 4.0
 C_L, C_N, C_PE = "#6d4c41", "#1565c0", "#2e7d32"
 C_CTRL = "#757575"
 
-X_IN, X_S1, X_J, X_K1, X_SSR, X_OUT, X_E1 = 0, 2, 7, 9, 14, 21, 24
+X_IN, X_S1, X_J, X_SSR, X_OUT, X_E1 = 0, 2, 7, 14, 21, 24
 
 
 def klemme(d, x, y, name, color, loc="left"):
@@ -41,17 +41,11 @@ with schemdraw.Drawing(file=str(OUT), show=False) as d:
     d += elm.Line().at(s1l.center).to(s1n.center).linestyle("--").color(C_CTRL)
     d += elm.Label().at((s1l.center[0], L_Y + 1.3)).label("S1  Hauptschalter\n2-polig 16 A")
 
-    # --- L-Strang: Abzweig -> K1 -> SSR1 -> X1 --------------------------------
+    # --- L-Strang: Abzweig -> SSR1 -> X1 --------------------------------------
     d += elm.Line().at(s1l.end).tox(X_J).color(C_L)
     d += elm.Dot().color(C_L)
     j_l = d.here
-    d += elm.Line().tox(X_K1).color(C_L)
-    k1 = elm.Switch().right().color(C_L).label("K1  13–14\nSchliesser 16 A AC1", loc="bottom", ofst=0.3)
-    d += k1
-    d += elm.Line().at(k1.center).up(1.6).linestyle("--").color(C_CTRL)
-    d += elm.Label().label("Spule A1/A2\nüber Q2 (6.2)", loc="top", fontsize=10, color=C_CTRL).at((k1.center[0], L_Y + 2.4))
-
-    d += elm.Line().at(k1.end).tox(X_SSR).color(C_L)
+    d += elm.Line().tox(X_SSR).color(C_L)
     ssr = (elm.Ic(pins=[elm.IcPin(pin="1", side="left", anchorname="p1"),
                         elm.IcPin(pin="2", side="right", anchorname="p2"),
                         elm.IcPin(pin="+3", side="top", pos=0.3, anchorname="in_p"),
@@ -62,7 +56,7 @@ with schemdraw.Drawing(file=str(OUT), show=False) as d:
     d += ssr
     d += elm.Line().at(ssr.in_p).up(0.8).linestyle("--").color(C_CTRL)
     d += elm.Line().at(ssr.in_n).up(0.8).linestyle("--").color(C_CTRL)
-    d += elm.Label().at((X_SSR + 2.2, L_Y + 2.7)).label("Steuereingang 12 V\nüber Q3 (6.2)", fontsize=10, color=C_CTRL)
+    d += elm.Label().at((X_SSR + 2.2, L_Y + 2.7)).label("Steuereingang 12 V\nüber Modul Q3 (6.2)", fontsize=10, color=C_CTRL)
     d += elm.Line().at(ssr.p2).tox(X_OUT).color(C_L)
 
     # --- N-Strang ------------------------------------------------------------
@@ -100,28 +94,46 @@ with schemdraw.Drawing(file=str(OUT), show=False) as d:
 
     # --- Steuerstromkreis: F1 -> G1 Netzteil --------------------------------
     PSU_TOP = 0.0
-    psu = (elm.Ic(pins=[elm.IcPin(name="L", side="top", anchorname="L"),
-                        elm.IcPin(name="N", side="top", anchorname="N"),
-                        elm.IcPin(name="PE", side="top", anchorname="PE"),
-                        elm.IcPin(name="0 V", side="right", pos=0.3, anchorname="vn"),
-                        elm.IcPin(name="+12 V", side="right", pos=0.7, anchorname="vp")],
-                   size=(6, 2.8), pinspacing=2, leadlen=0.6, label="G1  Netzteil\n12 V / 5 A")
-           .anchor("L").at((X_J, PSU_TOP)))
-    d += psu
+    psu12 = (elm.Ic(pins=[elm.IcPin(name="L", side="top", anchorname="L"),
+                          elm.IcPin(name="N", side="top", anchorname="N"),
+                          elm.IcPin(name="PE", side="top", anchorname="PE"),
+                          elm.IcPin(name="0 V", side="right", pos=0.3, anchorname="vn"),
+                          elm.IcPin(name="+12 V", side="right", pos=0.7, anchorname="vp")],
+                     size=(6, 2.8), pinspacing=2, leadlen=0.6,
+                     label="G1  HDR-30-12\n12 V / 2 A")
+             .anchor("L").at((X_J, PSU_TOP)))
+    d += psu12
+    psu5 = (elm.Ic(pins=[elm.IcPin(name="L", side="top", anchorname="L"),
+                         elm.IcPin(name="N", side="top", anchorname="N"),
+                         elm.IcPin(name="PE", side="top", anchorname="PE"),
+                         elm.IcPin(name="0 V", side="right", pos=0.3, anchorname="vn"),
+                         elm.IcPin(name="+5 V", side="right", pos=0.7, anchorname="vp")],
+                    size=(6, 2.8), pinspacing=2, leadlen=0.6,
+                    label="G2  HDR-15-5\n5 V / 12 W")
+            .anchor("L").at((X_J + 12, PSU_TOP)))
+    d += psu5
     d += elm.Line().at(j_l).toy(PSU_TOP + 3.2).color(C_L)
     d += elm.Fuse().down().toy(PSU_TOP + 0.6).color(C_L).label("F1\n1 A T", loc="bottom", ofst=0.2)
-    d += elm.Line().toy(psu.L[1]).color(C_L)
-    d += elm.Wire("|-").at(j_n).to(psu.N).color(C_N)
-    d += elm.Wire("|-").at(j_pe).to(psu.PE).color(C_PE).linestyle("--")
-    d += elm.Line().at(psu.vp).right(1.5)
-    d += elm.Label().label("→ 6.2", loc="right", halign="left")
-    d += elm.Line().at(psu.vn).right(1.5)
-    d += elm.Label().label("→ 6.2", loc="right", halign="left")
+    supply_l = d.here
+    d += elm.Line().at(supply_l).toy(psu12.L[1]).color(C_L)
+    d += elm.Wire("|-").at(supply_l).to(psu5.L).color(C_L)
+    d += elm.Wire("|-").at(j_n).to(psu12.N).color(C_N)
+    d += elm.Wire("|-").at(j_n).to(psu5.N).color(C_N)
+    d += elm.Wire("|-").at(j_pe).to(psu12.PE).color(C_PE).linestyle("--")
+    d += elm.Wire("|-").at(j_pe).to(psu5.PE).color(C_PE).linestyle("--")
+    d += elm.Line().at(psu12.vp).right(1.5)
+    d += elm.Label().label("→ 6.2: +12 V", loc="right", halign="left")
+    d += elm.Line().at(psu12.vn).right(1.5)
+    d += elm.Label().label("→ 6.2: 0 V-12", loc="right", halign="left")
+    d += elm.Line().at(psu5.vp).right(1.5)
+    d += elm.Label().label("→ 6.2: +5 V / M5", loc="right", halign="left")
+    d += elm.Line().at(psu5.vn).right(1.5)
+    d += elm.Label().label("→ 6.2: 0 V-5 / M5", loc="right", halign="left")
 
     # --- Legende -------------------------------------------------------------
     d += elm.Label().at((X_IN - 0.4, PSU_TOP - 4.2)).label(
         "Leiterfarben: L braun · N blau · PE grün gestrichelt · Steuer-/Wirkverbindung grau gestrichelt.   "
-        "K1 in Serie zum SSR: SSRs fallen leitend aus → K1 wird von den Sicherheitsfunktionen (8.3) abgeworfen.",
+        "K1 ist vorerst nicht verbaut. Bei leitend ausgefallenem SSR trennt nur der manuelle Hauptschalter S1.",
         halign="left", valign="top", fontsize=10)
 
 print(f"geschrieben: {OUT}")

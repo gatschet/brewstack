@@ -10,11 +10,11 @@ import schemdraw.elements as elm
 
 OUT = Path(__file__).with_suffix(".svg")
 
-TOP, GND_Y = 10.0, 0.0       # +12-V-Schiene / GND-Schiene
+TOP, GND12_Y, GND5_Y = 10.0, 0.0, -5.0
 
 
 def treiber(d, x, last, name_last, diode_name, q, gpio):
-    """Ein Low-Side-Kanal: Last an +12 V, N-MOSFET nach GND, Freilaufdiode, Gate-R + Pulldown."""
+    """Low-Side-Kanal mit Optokoppler-/MOSFET-Schaltmodul und Freilaufdiode."""
     d += elm.Dot().at((x, TOP))
     d += last.at((x, TOP)).down().length(3).label(name_last, loc="top")
     d += elm.Dot()
@@ -23,47 +23,63 @@ def treiber(d, x, last, name_last, diode_name, q, gpio):
         d += elm.Line().right(1.8)
         d += elm.Diode().up().toy(TOP).label(diode_name, loc="bottom", ofst=0.15)
         d += elm.Dot()
-    d += elm.Line().at(load_bottom).down(0.5)
-    fet = elm.NFet().right().reverse().anchor("drain")
-    d += fet
-    d += elm.Label().at((x + 0.5, fet.source[1] + 0.3)).label(q, halign="left")
-    d += elm.Line().at(fet.source).toy(GND_Y)
-    d += elm.Dot()
-    # Gate
-    d += elm.Line().at(fet.gate).left(0.6)
-    d += elm.Dot()
-    gate_node = d.here
-    d += elm.Resistor().left(2.2).label("100 Ω")
+    box_left, box_right = x - 1.5, x + 1.5
+    box_top, box_bottom = 6.0, 3.0
+    d += elm.Line().at(load_bottom).toy(box_top)
+    d += elm.Line().at((box_left, box_top)).tox(box_right)
+    d += elm.Line().at((box_right, box_top)).toy(box_bottom)
+    d += elm.Line().at((box_right, box_bottom)).tox(box_left)
+    d += elm.Line().at((box_left, box_bottom)).toy(box_top)
+    d += elm.Label().at((x, 4.7)).label(f"{q}\nSchaltmodul", halign="center", fontsize=10)
+    d += elm.Label().at((box_left - 0.2, 5.0)).label("SIG+", loc="left", fontsize=9)
+    d += elm.Label().at((box_left - 0.2, 3.8)).label("SIG−", loc="left", fontsize=9)
+    d += elm.Dot().at((box_left, 5.0))
+    d += elm.Dot().at((box_left, 3.8))
+    d += elm.Dot().at((x, box_top))
+    d += elm.Dot().at((x, box_bottom))
+    d += elm.Line().at((x, box_bottom)).down(1.0)
+    d += elm.Ground().label("0 V-12", loc="right", fontsize=9)
+    d += elm.Line().at((box_left, 5.0)).left(2.2)
     d += elm.Tag(width=2.6).left().label(gpio, fontsize=11)
-    d += elm.Resistor().at(gate_node).down().toy(GND_Y).label("10 kΩ", loc="bottom")
-    d += elm.Dot()
+    d += elm.Line().at((box_left, 3.8)).left(0.8)
+    d += elm.Tag(width=3.8).left().label("M5 GND · Pin 1/3/5", fontsize=8)
 
 
 with schemdraw.Drawing(file=str(OUT), show=False) as d:
     d.config(fontsize=11, unit=2.5)
 
     # Einspeisung + Schienen
-    d += elm.Line().at((-6, TOP)).right(0.5).label("+12 V\nNetzteil G1", loc="left")
-    d += elm.Fuse().right(3).label("F2  5 A")
+    d += elm.Line().at((-6, TOP)).right(0.5).label("+12 V\nHDR-30-12 (G1)", loc="left")
+    d += elm.Fuse().right(3).label("F2  2 A")
     d += elm.Line().tox(26)
     d += elm.Label().at((26.3, TOP)).label("+12 V", halign="left")
-    d += elm.Line().at((-6, GND_Y)).tox(26)
-    d += elm.Label().at((26.3, GND_Y)).label("GND", halign="left")
-    d += elm.Ground().at((-6, GND_Y))
-
     # Kanäle
-    treiber(d, 3,  elm.Motor(),     "M1\nPumpe 12 V",       "D1",  "Q1", "G9 PWM")
-    treiber(d, 12, elm.Inductor2(), "K1\nSpule 12 V",       "D2",  "Q2", "G17 Freigabe")
-    treiber(d, 21, elm.LED(),       "SSR1\nEingang 3–32 V", None,  "Q3", "G8 Heizen")
+    treiber(d, 3,  elm.Motor(),     "M1\nPumpe 12 V",       "D1",  "Q1", "G9 Ein/Aus · Pin 10")
+    treiber(d, 21, elm.LED(),       "SSR1\nEingang 3–32 V", None,  "Q3", "G8 Heizen · Pin 4")
 
     # DS18B20 mit Pull-up (3,3 V vom M5Stack)
     x = 31
-    d += elm.Vdd().at((x, TOP)).label("3,3 V (CoreS3)")
+    m5_left, m5_right = 28.8, 34.8
+    m5_top, m5_bottom = 13.0, 10.2
+    d += elm.Line().at((m5_left, m5_top)).tox(m5_right)
+    d += elm.Line().at((m5_right, m5_top)).toy(m5_bottom)
+    d += elm.Line().at((m5_right, m5_bottom)).tox(m5_left)
+    d += elm.Line().at((m5_left, m5_bottom)).toy(m5_top)
+    d += elm.Label().at(((m5_left + m5_right) / 2, 11.8)).label(
+        "CoreS3 SE\nAXP2101", halign="center", fontsize=10)
+    d += elm.Line().at((m5_left, 12.3)).left(2.0)
+    d += elm.Tag(width=4.2).left().label("+5 V · G2 / M5-Bus Pin 28", fontsize=9)
+    d += elm.Line().at((m5_left, 11.0)).left(2.0)
+    d += elm.Tag(width=4.2).left().label("0 V-5 / M5 GND Pin 1/3/5", fontsize=9)
+    sensor_vdd_y = 8.0
+    d += elm.Line().at((x, m5_bottom)).toy(sensor_vdd_y)
+    d += elm.Dot()
+    d += elm.Label().at((x + 0.2, sensor_vdd_y + 0.2)).label("3,3 V · M5-Bus Pin 12", fontsize=9)
     d += elm.Resistor().down().length(3).label("4,7 kΩ", loc="bottom")
     d += elm.Dot()
     dq = d.here
     d += elm.Line().left(2.5)
-    d += elm.Tag(width=2.6).left().label("G18 1-Wire", fontsize=11)
+    d += elm.Tag(width=3.2).left().label("G18 1-Wire · Pin 15", fontsize=10)
     sensor = elm.Ic(pins=[elm.IcPin(name="GND", side="left", anchorname="gnd"),
                           elm.IcPin(name="DQ", side="left", anchorname="dq"),
                           elm.IcPin(name="VDD", side="left", anchorname="vdd")],
@@ -71,15 +87,19 @@ with schemdraw.Drawing(file=str(OUT), show=False) as d:
     d += elm.Line().at(dq).right(3)
     d += sensor
     d += elm.Line().at(sensor.vdd).left(1.5)
-    d += elm.Line().toy(TOP)
+    d += elm.Line().toy(sensor_vdd_y)
     d += elm.Line().tox(x)
     d += elm.Line().at(sensor.gnd).left(1.5)
-    d += elm.Line().toy(GND_Y)
-    d += elm.Ground()
+    d += elm.Line().down(0.8)
+    d += elm.Ground().label("M5 GND · Pin 1/3/5", loc="right", fontsize=9)
 
-    d += elm.Label().at((-6, -1.8)).label(
-        "Q1–Q3: IRLB8721 (TO-220, Logic-Level, Vgs(th) 1,35–2,35 V).   "
-        "D1: Schottky 1N5822 (PWM-tauglich), D2: 1N4007.   M5Stack CoreS3 SE: Port B = G8/G9, Port C = G17/G18.\n"
-        "Alle Gates mit 10-kΩ-Pulldown → Ausgänge beim Booten AUS.",
+    d += elm.Label().at((-6, -2.5)).label(
+        "Q1 und Q3: Youmile Optokoppler-/MOSFET-Schaltmodule, DC 5–36 V. "
+        "D1: Schottky 1N5822. Q2/G17 für eine spätere K1-Nachrüstung reserviert. "
+        "M5Stack CoreS3 SE: Port B = G8/G9, Port C = G17/G18. "
+        "5 V an M5-Bus Pin 28 nur mit BUS_OUT_EN = LOW; kein gleichzeitiges USB-C.\n"
+        "SIG+ und SIG− liegen auf der 5-V-Controllerseite; Lastanschlüsse und 0 V-12 auf der getrennten 12-V-Seite.\n"
+        "3,3-V-Eingangspegel, Eingangsstrom und sicheren Aus-Zustand vor Anschluss prüfen.\n"
+        "Pumpe nur Ein/Aus; Durchfluss mechanisch über Kugelventil auf der Druckseite.",
         halign="left", valign="top", fontsize=10)
 print(f"geschrieben: {OUT}")
