@@ -96,8 +96,10 @@ Quelle: `B1usqe5dQmL.pdf`
 
 - `Signal positive`: GPIO
 - `Signal negative`: Steuerseiten-GND
-- `DC+` / `DC-`: 12-V-Eingang
-- `OUT+` / `OUT-`: Last
+- `DC+` / `DC-`: 12-V-Eingang (+12 V / 0 V-12)
+- `OUT+`: geschaltetes +12 V zur Last (High-Side-Schalter, P-MOSFET)
+- `OUT-`: auf der Platine direkt mit `DC-` verbunden (gemeinsame Masse); Last − an `OUT-` oder 0 V-12
+- Freilaufdiode bei induktiver Last: Kathode an `OUT+`, Anode an 0 V-12
 
 ## Weitere bestätigte Versorgungsangaben
 
