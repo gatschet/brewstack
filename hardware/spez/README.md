@@ -1,5 +1,7 @@
 # Auswertung der hochgeladenen Datenblätter
 
+Systemüberblick: [Systemarchitektur und Funktionsbeschreibung](../../docs/systemarchitektur_funktionsbeschreibung_brewstack.md)
+
 ## CoreS3-SE
 
 Quelle: `CoreS3-SE.pdf`

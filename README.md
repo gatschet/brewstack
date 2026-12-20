@@ -13,5 +13,5 @@ DIY automated **K-RIMS & BIAB** homebrewing system powered by an **M5Stack** con
 - `firmware/` – M5Stack firmware (mash step profiles, PID control loop, pump control).
 - `docs/` – Build logs, assembly notes, and brew day checklists.
 
-## Safety Disclaimer
-This project involves **230V AC mains voltage**, high-temperature liquids (up to 100 °C), and DIY electrical enclosures. Ensure proper grounding (PE), RCD protection, and compliance with local electrical safety standards before operating.
+## Documentation
+- [Systemarchitektur und Funktionsbeschreibung](docs/systemarchitektur_funktionsbeschreibung_brewstack.md)
