@@ -5,7 +5,7 @@
 
 Statt mehrerer Töpfe, Panzerschläuche oder Läuterhexe arbeitet das System mit einem einzigen Einkochautomaten, in dem sowohl gemaischt als auch (nach dem Ziehen des Maischesacks) der Hopfen gekocht wird:
 * **BIAB übernimmt die Fest-Flüssig-Trennung:** Der geschrotete Malzanteil befindet sich vollständig in einem feinmaschigen Polyester-Maischesack (**The Brew Bag 35 L**). Dadurch bleibt die außerhalb des Sacks zirkulierende Würze frei von Spelzen und Schrotpartikeln.
-* **K-RIMS sorgt für Temperaturhomogenität:** Eine lebensmittelechte 12V-Umwälzpumpe saugt während des Maischens kontinuierlich Würze am unteren Kesselauslauf ab und führt sie oben wieder über das Malzbett zurück. Gleichzeitig regelt ein **M5Stack-Controller** per **PID-Algorithmus** und **Solid-State-Relais (SSR)** die Bodenheizung des Kessels. Dadurch entstehen keine lokalen Überhitzungen (Anbrennen am Kesselboden) und alle Maischerasten werden gradgenau gehalten.
+* **K-RIMS sorgt für Temperaturhomogenität:** Eine lebensmittelechte 12V-Umwälzpumpe saugt während des Maischens kontinuierlich Würze am unteren Kesselauslauf ab und führt sie oben wieder über das Malzbett zurück. Gleichzeitig regelt ein **M5Stack-Controller** per **Zweipunktregelung mit Hysterese** und **Solid-State-Relais (SSR)** die Bodenheizung des Kessels. Dadurch entstehen keine lokalen Überhitzungen (Anbrennen am Kesselboden) und alle Maischerasten werden gradgenau gehalten.
 
 ---
 
@@ -41,9 +41,9 @@ Um die Kesselwand nicht anbohren zu müssen, nutzt der Umbau exakt die vorhanden
 
 Alle elektrischen Komponenten sind berührungssicher in einem spritzwassergeschützten **IP67-Verteilerkasten** auf **35-mm-Hutschienen (DIN-Rail)** untergebracht:
 
-* **Zentrale Steuerung (M5Stack CoreS3 SE, ohne Akku):** Übernimmt die komplette Ablaufsteuerung (Maischerasten mit Zeit- und Temperaturprofilen), die Display-Anzeige, die PID-Berechnung sowie das Schalten von Heizung und Pumpe.
+* **Zentrale Steuerung (M5Stack CoreS3 SE, ohne Akku):** Übernimmt die komplette Ablaufsteuerung (Maischerasten mit Zeit- und Temperaturprofilen), die Display-Anzeige, die Hysterese-Regelung sowie das Schalten von Heizung und Pumpe.
 * **Temperaturmessung (DS18B20):** Ein wasserdichter **DS18B20-Temperatursensor** in einer Edelstahl-Tauchhülse (inkl. $4{,}7\text{ k}\Omega$-Pull-Up-Widerstand) erfasst kontinuierlich die Ist-Temperatur der Würze (im Zirkulationsstrom bzw. Kessel) und liefert sie digital an den M5Stack.
-* **Leistungsteil 230V (Heizung):** Ein **Solid State Relais (SSR-40DA)** mit montiertem Kühlkörper schaltet die $2100\text{ W}$ (ca. $9{,}1\text{ A}$) des Einkochers geräuschlos und verschleißfrei im Sekundentakt (zeitproportionale PID-Ansteuerung). Der Einkocher wird über eine im Schaltschrank verbaute **CH-Typ-13-Einbausteckdose ($10\text{ A}$)** angeschlossen.
+* **Leistungsteil 230V (Heizung):** Ein **Solid State Relais (SSR-40DA)** mit montiertem Kühlkörper schaltet die $2100\text{ W}$ (ca. $9{,}1\text{ A}$) des Einkochers geräuschlos und verschleißfrei (Ein/Aus-Schalten per Hysterese). Der Einkocher wird über eine im Schaltschrank verbaute **CH-Typ-13-Einbausteckdose ($10\text{ A}$)** angeschlossen.
 * **Niederspannungsteil 12 V / 5 V:** Ein Hutschienen-Schaltnetzteil **Mean Well HDR-30-12** ($12\text{ V DC}$, $2\text{ A}$, $24\text{ W}$) versorgt Umwälzpumpe und SSR-Steuereingang. Ein getrenntes **Mean Well HDR-15-5** ($5\text{ V DC}$, $12\text{ W}$) versorgt den M5Stack über den M-Bus. Zwei Youmile Optokoppler-/MOSFET-Schaltmodule treiben Pumpe und SSR-Eingang an. Q2/G17 bleibt für eine spätere K1-Nachrüstung reserviert. Details siehe Abschnitt 6.
 * **Sicherheit & Steckverbindungen:** Ein **2-poliger Hauptschalter / Not-Aus ($16\text{ A}$)** trennt L und N allpolig vom Netz. Nach außen führen robuste **GX12/GX16-Einbausteckverbinder** (3-polig für den DS18B20-Sensor, 2-polig für die 12V-Pumpe), sodass Kessel und Schaltschrank zum Reinigen und Verstauen jederzeit schnell getrennt werden können.
 
@@ -101,7 +101,7 @@ Alle elektrischen Komponenten sind berührungssicher in einem spritzwassergesch�
 | Controller-Masse | — | 1, 3 oder 5 | GND / 0 V-5 für CoreS3, DS18B20 und Youmile-Signaleingänge |
 | 3,3-V-Versorgung DS18B20 | — | 12 | 3,3 V vom CoreS3 |
 | DS18B20 1-Wire (T1, optional T2) | G18 (Port C) | 15 | 4,7 kΩ Pull-up auf 3,3 V; mehrere Fühler am selben Bus möglich |
-| SSR1 (Heizung, zeitproportional) | G8 (Port B) | 4 | über Schaltmodul Q3; 3,3-V-Ansteuerung prüfen |
+| SSR1 (Heizung, Ein/Aus) | G8 (Port B) | 4 | über Schaltmodul Q3; 3,3-V-Ansteuerung prüfen |
 | Pumpe Ein/Aus | G9 (Port B) | 10 | über Schaltmodul Q1; Durchflussregelung ausschließlich am Kugelventil auf der Druckseite |
 | Reserve K1-Nachrüstung | G17 (Port C) | 16 | Q2 und 1N4007 reserviert; K1 vorerst nicht verbaut |
 | Durchflusssensor (optional) | G10, Vorschlag | 2 | Verfügbarkeit und Pull-up vor Festlegung prüfen |
@@ -118,15 +118,17 @@ Vermeiden: Strapping-Pins G0, G3, G45, G46 sowie intern belegte Pins (Display, T
 
 📊 **Diagramm:** [Zustandsautomat Firmware](diagrams/firmware_zustaende.mmd)
 
-* **HEATUP(n):** PID auf Rast-Solltemperatur, Pumpe läuft. Rastzeit startet bei Ist ≥ Soll − 0,5 K.
-* **REST(n):** PID hält Temperatur, Restzeit-Anzeige, Alarm vor Rastende optional.
+* **HEATUP(n):** Heizung dauerhaft an bis zur Rast-Solltemperatur, Pumpe läuft. Rastzeit startet bei Ist ≥ Soll − 0,5 K.
+* **REST(n):** Hysterese hält Temperatur, Restzeit-Anzeige, Alarm vor Rastende optional.
 * **BAG_LIFT:** Pumpe und Heizung aus, wartet auf Bestätigung (Sack gezogen, Auslauf zu).
-* **BOIL:** **keine PID-Regelung** (Fühler im Rücklauf misst bei stehender Pumpe nichts Repräsentatives) → feste Leistungsvorgabe (100 % bzw. einstellbar), Timer, Alarme für Hopfengaben.
+* **BOIL:** **keine Regelung** (Fühler im Rücklauf misst bei stehender Pumpe nichts Repräsentatives) → feste Leistungsvorgabe (100 % bzw. einstellbar), Timer, Alarme für Hopfengaben.
 
 ### 8.2 Regelung
 
-* Zeitproportionale Ansteuerung, Fenster 2 s (Nullspannungs-SSR, 50 Hz → 100 Halbwellen → 1 % Auflösung).
-* PID mit Anti-Windup; Parameter über Sprungantwort mit Wasser ermitteln (Bodenheizung = viel Totzeit → eher konservative Parameter, Überschwingen vermeiden).
+* Zweipunktregelung mit Hysterese: Heizung ein bei Ist < Soll − Δein, aus bei Ist ≥ Soll − Δaus (beide Schwellen einstellbar).
+* Δaus > 0 berücksichtigt das Nachheizen der Bodenheizung (viel Totzeit) und begrenzt das Überschwingen; Werte mit Wasser ermitteln.
+* Mindest-Schaltabstand (z. B. 5 s), damit das SSR nicht flattert.
+* Bei Bedarf später auf PID mit Slow-PWM erweiterbar; die Hardware (SSR) ist dafür bereits geeignet.
 * Regelung nur bei laufender Pumpe zulässig (Messstelle im Rücklauf).
 
 ### 8.3 Sicherheitsfunktionen
