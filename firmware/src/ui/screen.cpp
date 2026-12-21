@@ -4,6 +4,7 @@
 
 #include "app/app_state.h"
 #include "config.h"
+#include "pages/page_boil.h"
 #include "pages/page_monitoring.h"
 #include "pages/page_pump.h"
 #include "pages/page_rest.h"
@@ -29,6 +30,9 @@ void drawContent() {
             break;
         case Page::REST_TIMER:
             page_rest::draw();
+            break;
+        case Page::BOIL:
+            page_boil::draw();
             break;
         case Page::MONITORING:
             page_monitoring::draw();

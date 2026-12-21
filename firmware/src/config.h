@@ -7,16 +7,17 @@ enum class Page {
     PUMP = 0,
     TEMPERATURE = 1,
     REST_TIMER = 2,
-    MONITORING = 3
+    BOIL = 3,
+    MONITORING = 4
 };
 
 constexpr Page DEFAULT_PAGE = Page::PUMP;
-constexpr int PAGE_COUNT = 4;
+constexpr int PAGE_COUNT = 5;
 
 constexpr int32_t CONTENT_WIDTH = 238;
 constexpr int32_t MENU_X = 240;
 constexpr int32_t MENU_WIDTH = 80;
-constexpr int32_t MENU_ITEM_HEIGHT = 60;
+constexpr int32_t MENU_ITEM_HEIGHT = 48;
 constexpr uint8_t PIN_PUMP = 9;
 constexpr uint8_t PIN_HEATER = 8;
 constexpr uint8_t PIN_TEMP_SENSOR = 18;
@@ -38,6 +39,13 @@ constexpr int REST_DURATION_DEFAULT_MIN = 15;
 constexpr int REST_DURATION_MIN_MIN = 1;
 constexpr int REST_DURATION_MAX_MIN = 120;
 constexpr float REST_START_TOLERANCE_C = 0.5f;
+
+// Boil: heater at full power, timer starts at boil temperature.
+constexpr int BOIL_DURATION_DEFAULT_MIN = 60;
+constexpr int BOIL_DURATION_MIN_MIN = 10;
+constexpr int BOIL_DURATION_MAX_MIN = 120;
+constexpr int BOIL_DURATION_STEP_MIN = 5;
+constexpr float BOIL_START_TEMP_C = 98.0f;
 
 constexpr int32_t PUMP_BUTTON_X = 18;
 constexpr int32_t PUMP_BUTTON_Y = 70;

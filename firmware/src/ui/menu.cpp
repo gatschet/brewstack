@@ -9,7 +9,7 @@ namespace menu {
 
 // Draws the menu and highlights the active page.
 void draw() {
-    const char *labels[] = {"Pumpe", "Temp.", "Rast", "Watch"};
+    const char *labels[] = {"Pumpe", "Temp.", "Rast", "Koch", "Watch"};
     const int activeIndex = static_cast<int>(app_state::activePage());
 
     M5.Display.fillRect(

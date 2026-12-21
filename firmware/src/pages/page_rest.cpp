@@ -181,4 +181,20 @@ bool handleTouch(int32_t x, int32_t y) {
     return true;
 }
 
+// Repeats the duration -/+ buttons while they are held down.
+bool handleHold(int32_t x, int32_t y) {
+    if (inRect(x, y, MINUS_BUTTON_X, STEP_BUTTON_Y,
+               STEP_BUTTON_W, STEP_BUTTON_H)) {
+        rest_timer::adjustDuration(-1);
+    } else if (inRect(x, y, PLUS_BUTTON_X, STEP_BUTTON_Y,
+                      STEP_BUTTON_W, STEP_BUTTON_H)) {
+        rest_timer::adjustDuration(1);
+    } else {
+        return false;
+    }
+
+    update();
+    return true;
+}
+
 }  // namespace page_rest
