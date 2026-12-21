@@ -6,6 +6,7 @@
 #include "config.h"
 #include "pages/page_monitoring.h"
 #include "pages/page_pump.h"
+#include "pages/page_rest.h"
 #include "pages/page_temperature.h"
 #include "ui/menu.h"
 
@@ -25,6 +26,9 @@ void drawContent() {
             break;
         case Page::TEMPERATURE:
             page_temperature::draw();
+            break;
+        case Page::REST_TIMER:
+            page_rest::draw();
             break;
         case Page::MONITORING:
             page_monitoring::draw();

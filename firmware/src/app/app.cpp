@@ -3,9 +3,13 @@
 #include <M5Unified.h>
 
 #include "app/app_state.h"
+#include "control/regulator.h"
+#include "control/rest_timer.h"
+#include "input/temperature.h"
 #include "output/sound.h"
 #include "pages/page_monitoring.h"
 #include "pages/page_pump.h"
+#include "pages/page_rest.h"
 #include "pages/page_temperature.h"
 #include "ui/menu.h"
 #include "ui/screen.h"
@@ -22,6 +26,9 @@ void updateActivePage() {
         case Page::TEMPERATURE:
             page_temperature::update();
             break;
+        case Page::REST_TIMER:
+            page_rest::update();
+            break;
         case Page::MONITORING:
             page_monitoring::update();
             break;
@@ -34,6 +41,8 @@ bool handlePageTouch(int32_t x, int32_t y) {
             return page_pump::handleTouch(x, y);
         case Page::TEMPERATURE:
             return page_temperature::handleTouch(x, y);
+        case Page::REST_TIMER:
+            return page_rest::handleTouch(x, y);
         case Page::MONITORING:
             return page_monitoring::handleTouch(x, y);
     }
@@ -59,6 +68,9 @@ void handleMenuTouch(int32_t x, int32_t y) {
 // Runs one loop iteration: updates the active page and processes touch input.
 void update() {
     M5.update();
+    temperature::update();
+    regulator::update();
+    rest_timer::update();
     updateActivePage();
 
     if (M5.Touch.getCount() == 0) {

@@ -64,6 +64,31 @@ classDiagram
         +runtimeMs() uint32_t
     }
 
+    class Heater {
+        <<namespace output>>
+        +init()
+        +set(bool)
+        +isOn() bool
+    }
+
+    class Temperature {
+        <<namespace input>>
+        +init()
+        +update()
+        +isValid() bool
+        +celsius() float
+    }
+
+    class Regulator {
+        <<namespace control>>
+        +update()
+        +setEnabled(bool)
+        +isEnabled() bool
+        +adjustTarget(float)
+        +target() float
+        +status() Status
+    }
+
     class Sound {
         <<namespace output>>
         -int16_t buttonSound[]
@@ -98,6 +123,20 @@ classDiagram
         +handleTouch(x, y) bool
     }
 
+    class RestTimer {
+        <<namespace>>
+        +start()
+        +stop()
+        +adjustDuration(delta)
+        +update()
+    }
+    class PageRest {
+        <<namespace>>
+        +draw()
+        +update()
+        +handleTouch(x, y)
+    }
+
     class PageMonitoring {
         <<namespace pages>>
         +draw()
@@ -109,6 +148,22 @@ classDiagram
     Main --> App : loop
 
     Boot --> Pump : init
+    Boot --> Heater : init
+    Boot --> Temperature : init
+    App --> Temperature : update
+    App --> Regulator : update
+    App --> RestTimer : update
+    RestTimer --> Temperature : liest Ist
+    PageRest --> RestTimer
+    App --> PageRest
+    Screen --> PageRest
+    Regulator --> Temperature : liest Ist
+    Regulator --> Heater : schaltet
+    Regulator --> Pump : Verriegelung
+    PageTemperature --> Regulator
+    PageTemperature --> Temperature
+    PageMonitoring --> Heater : liest Status
+    PageMonitoring --> Temperature : liest Ist
     Boot --> Sound : prepare
     Boot --> Splash : show
     Boot --> Screen : drawScreen
@@ -151,9 +206,11 @@ src/
 ├── config.h
 ├── app/                app.h/.cpp, app_state.h/.cpp
 ├── boot/               boot.h/.cpp, splash.h/.cpp
-├── output/             pump.h/.cpp, sound.h/.cpp
+├── input/              temperature.h/.cpp (DS18B20)
+├── output/             pump, heater, sound (.h/.cpp)
+├── control/            regulator, rest_timer (.h/.cpp)
 ├── ui/                 menu.h/.cpp, screen.h/.cpp
-└── pages/              page_pump, page_temperature, page_monitoring (.h/.cpp)
+└── pages/              page_pump, page_temperature, page_rest, page_monitoring (.h/.cpp)
 ```
 
 ## Regeln
@@ -161,4 +218,5 @@ src/
 - `Boot` ist allein für die Startreihenfolge zuständig (Hardware-Init, Splash, erster Screen). `Splash` ist reine Animation.
 - Jede Page bietet `draw()`, `update()` und `handleTouch(x, y)`.
 - Startseite wird über `DEFAULT_PAGE` in `config.h` festgelegt.
-- Monitoring liest den echten Pumpenstatus über `output::Pump`.
+- Monitoring liest den echten Pumpen-, Heizungs- und Temperaturstatus.
+- Die Heizung wird nur über `control::Regulator` geschaltet: nur bei laufender Pumpe, gültigem Fühler und ohne Fehler. Fehler (Fühler, Übertemperatur) bleiben bis zum Ausschalten der Regelung bestehen; nach einem Neustart ist die Regelung immer aus.

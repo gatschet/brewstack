@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 
-// Temperature page: actual and target temperature (placeholder values).
+// Temperature page: actual/target temperature and regulation on/off.
 namespace page_temperature {
 
 void draw();
